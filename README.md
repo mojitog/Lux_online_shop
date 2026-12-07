@@ -1,0 +1,1 @@
+Here i want to make small luxembourgish online shop serving in fast api back-end and react front and containerized , relational database, and ci/cd deployment
