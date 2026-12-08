@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Run pytest with locked dependencies
+        run: uv run --locked pytest
+
+  compose:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      JWT_SECRET: ci-only-signing-key-for-the-disposable-stack
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and start the shop
+        run: docker compose up --build -d --wait --wait-timeout 120
+
+      - name: Check storefront and catalog API
+        run: |
+          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8000/ --output /dev/null
+          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8000/assets/shop.js --output /dev/null
+          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8000/items
+
+      - name: Print Compose logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Clean up the CI stack
+        if: always()
+        run: docker compose down --volumes
