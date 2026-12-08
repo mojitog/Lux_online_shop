@@ -2,6 +2,35 @@
 
 Run `uv run lux-online-shop` to serve the frontend and API together. Open `http://127.0.0.1:8000` to browse the catalog, manage items, sign up, and check out. Set `JWT_SECRET` as described below to enable sign-in. The interactive API docs are available at `http://127.0.0.1:8000/docs`.
 
+### Run with Docker
+
+Start Docker Desktop and set `JWT_SECRET` in `.env` as described under Login. From the project directory, run:
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open `http://127.0.0.1:8000`. One container serves the storefront and API. A second runs PostgreSQL on the private Compose network. Compose uses its own database and keeps users, products, photos, and orders in the `postgres_data` named volume. It starts with a fresh database the first time.
+
+Set `SHOP_PORT` in `.env` to choose a different host port. To override the local database password, set `SHOP_DB_PASSWORD` to a URL-safe value before the first start. The stack uses its own connection settings in Compose.
+
+Run `docker compose logs -f app` to view app logs and `docker compose down` to stop the stack while keeping its data.
+
+### Project layout
+
+- `api.py` creates the FastAPI app, connects the routers, and serves the storefront.
+- `routes/` contains the user, item, and cart endpoints.
+- `schemas/` contains the Pydantic request and response models, grouped by feature.
+- `models.py` defines the SQLAlchemy tables. `database.py` manages connections, sessions, and startup schema updates.
+- `auth.py` handles passwords and bearer tokens. `photos.py` validates uploaded images.
+- `frontend/` contains the storefront HTML, CSS, and JavaScript.
+
+### Run the tests
+
+Run `uv run pytest` from the project directory. The tests use FastAPI's test client and a fresh in-memory SQLite database for each test. They cover catalog changes, login, cart reservations and checkout, and photo uploads.
+
+### Database and API
+
 Set `DATABASE_URL` in `.env` or in the environment to use a dedicated PostgreSQL database. The database must already exist. The app creates the `users`, `items`, and `cart_items` tables on startup. If no URL is set, the app uses a local SQLite database at `shop.db`.
 
 ```dotenv
@@ -35,6 +64,10 @@ Both item operations that accept a body use the same fields.
 ```
 
 Prices must be positive and are returned as decimal strings. Currency uses three uppercase letters. The photo field accepts an HTTP or HTTPS URL.
+
+In **Manage catalog**, use **Upload photo** to choose a still JPEG, PNG, or WebP file up to 5 MB and 20 megapixels. Uploaded photos are stored in the shop database. You can also enter a photo URL. When editing an item with an uploaded photo, leave both photo inputs empty to keep it.
+
+For file uploads through the API, use `POST /items/with-photo` or `PUT /items/{item_id}/with-photo`. Send multipart form data with a `details` field containing the item JSON without `photo`, plus a `photo` file field. The file is optional on PUT to keep the current photo. Uploaded items return a same-origin path such as `/items/1/photo`.
 
 `stock` is the available quantity and must be a non-negative integer. New items without a stock count start at zero. Existing databases receive the new column on startup, with existing items also starting at zero. Omitting `stock` from a PUT request keeps that item's current count.
 

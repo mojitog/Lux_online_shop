@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]",
+    "pillow>=12.3",
     "psycopg[binary]>=3",
     "pydantic[email]>=2",
     "pyjwt>=2.10",
@@ -21,9 +22,15 @@ dependencies = [
 [project.scripts]
 lux-online-shop = "lux_online_shop:main"
 
+[dependency-groups]
+dev = ["pytest"]
+
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.fastapi]
 entrypoint = "lux_online_shop.api:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

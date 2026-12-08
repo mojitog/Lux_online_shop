@@ -73,7 +73,11 @@
           <label>Price <input name="price" type="number" min="0" step="any" required></label>
           <label>Currency <input name="currency" value="EUR" pattern="[A-Z]{3}" maxlength="3" required></label>
           <label>Stock <input name="stock" type="number" value="0" min="0" max="2147483647" step="1" required></label>
-          <label class="wide">Photo URL <input name="photo" type="url" required></label>
+          <label class="wide">Upload photo
+            <input name="photo_file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="photo-help">
+            <span id="photo-help" class="muted">JPEG, PNG, or WebP up to 5 MB.</span>
+          </label>
+          <label class="wide">Or use a photo URL <input name="photo" type="url"></label>
           <label class="wide">Description <textarea name="description" rows="3" required></textarea></label>
         </div>
         <div class="actions">
@@ -88,7 +92,7 @@
 
   <template id="product-template">
     <article class="product">
-      <div class="product-media"><span>No photo available</span><img loading="lazy" alt="" hidden></div>
+      <div class="product-media"><span>No photo available</span><img loading="lazy" alt=""></div>
       <div class="product-body">
         <h2></h2>
         <p class="price"></p>

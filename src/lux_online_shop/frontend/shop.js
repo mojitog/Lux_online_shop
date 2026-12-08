@@ -2,6 +2,9 @@ const find = (selector) => document.querySelector(selector);
 const loginForm = find("#login");
 const signupForm = find("#signup");
 const itemForm = find("#item-form");
+const photoFile = itemForm.elements.photo_file;
+const photoUrl = itemForm.elements.photo;
+const photoHelp = find("#photo-help");
 const catalog = find("#catalog");
 const manager = find("#manage");
 const checkout = find("#checkout");
@@ -87,8 +90,7 @@ function makeButton(label) {
 function renderProduct(product) {
   const card = find("#product-template").content.firstElementChild.cloneNode(true);
   const image = card.querySelector("img");
-  image.addEventListener("load", () => { image.hidden = false; });
-  image.addEventListener("error", () => { image.hidden = true; });
+  image.addEventListener("load", () => { image.classList.add("loaded"); });
   image.src = product.photo;
   card.querySelector("h2").textContent = product.name;
   card.querySelector(".price").textContent = `${product.currency} ${product.price}`;
@@ -223,8 +225,16 @@ checkout.addEventListener("click", runAction(checkout, async () => {
 function resetEditor() {
   editing = null;
   itemForm.reset();
+  updatePhotoControls();
   find("#editor-heading").textContent = "Add an item";
   find("#cancel-edit").hidden = true;
+}
+
+function updatePhotoControls() {
+  photoUrl.disabled = photoFile.files.length > 0;
+  photoHelp.textContent = editing?.photo.startsWith("/")
+    ? "Choose a new file to replace the current photo. JPEG, PNG, or WebP up to 5 MB."
+    : "JPEG, PNG, or WebP up to 5 MB.";
 }
 
 function renderManagementItem(product) {
@@ -236,9 +246,12 @@ function renderManagementItem(product) {
   const edit = makeButton("Edit");
   edit.addEventListener("click", () => {
     editing = product;
-    for (const field of ["name", "price", "currency", "stock", "photo", "description"]) {
+    for (const field of ["name", "price", "currency", "stock", "description"]) {
       itemForm.elements[field].value = product[field];
     }
+    photoFile.value = "";
+    photoUrl.value = product.photo.startsWith("/") ? "" : product.photo;
+    updatePhotoControls();
     find("#editor-heading").textContent = "Edit item";
     find("#cancel-edit").hidden = false;
     itemForm.elements.name.focus();
@@ -257,14 +270,25 @@ function renderManagementItem(product) {
 }
 
 find("#cancel-edit").addEventListener("click", resetEditor);
+photoFile.addEventListener("change", updatePhotoControls);
 itemForm.addEventListener("submit", runAction(itemForm.querySelector("button"), async () => {
-  const json = Object.fromEntries(new FormData(itemForm));
+  const { photo_file: file, ...json } = Object.fromEntries(new FormData(itemForm));
   json.stock = Number(json.stock);
   if (editing && json.stock === editing.stock) delete json.stock;
-  await request(editing ? `/items/${editing.id}` : "/items", {
-    method: editing ? "PUT" : "POST",
-    json,
-  });
+  const path = editing ? `/items/${editing.id}` : "/items";
+  const method = editing ? "PUT" : "POST";
+  const keepUploadedPhoto = !json.photo && editing?.photo.startsWith("/");
+  if (file.name || keepUploadedPhoto) {
+    if (file.size > 5 * 1024 * 1024) throw new Error("Photo must be 5 MB or smaller.");
+    delete json.photo;
+    const form = new FormData();
+    form.set("details", JSON.stringify(json));
+    if (file.name) form.set("photo", file);
+    await request(`${path}/with-photo`, { method, form });
+  } else {
+    if (!json.photo) throw new Error("Choose a photo file or enter a photo URL.");
+    await request(path, { method, json });
+  }
   resetEditor();
   await Promise.all([loadProducts(), user ? loadCart() : Promise.resolve()]);
   notify("Item saved.");
