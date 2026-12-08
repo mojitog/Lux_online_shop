@@ -1,2 +1,5 @@
+import uvicorn
+
+
 def main() -> None:
-    print("Hello from lux-online-shop!")
+    uvicorn.run("lux_online_shop.api:app")
