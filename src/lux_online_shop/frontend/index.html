@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lux Online Shop</title>
+  <link rel="stylesheet" href="/assets/shop.css">
+  <script src="/assets/shop.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">Lux Online Shop</a>
+      <nav aria-label="Shop">
+        <a href="#products">Products</a>
+        <a href="#account">Account</a>
+        <a class="cart-link" href="#cart">Cart <span id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="shop-layout">
+      <section id="products" aria-labelledby="products-heading">
+        <h1 id="products-heading">Shop</h1>
+        <div id="catalog" class="catalog" aria-busy="true">
+          <p>Loading products…</p>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Account and cart">
+        <section id="account" class="panel" aria-labelledby="account-heading">
+          <h2 id="account-heading">Account</h2>
+          <div id="signed-in" hidden>
+            <p id="account-name"></p>
+            <button type="button" class="secondary" id="sign-out">Sign out</button>
+          </div>
+          <div id="signed-out">
+            <form id="login">
+              <label>Email <input name="username" type="email" autocomplete="username" required></label>
+              <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+              <button>Sign in</button>
+            </form>
+            <details id="registration">
+              <summary>Create an account</summary>
+              <form id="signup">
+                <label>First name <input name="name" autocomplete="given-name" required></label>
+                <label>Last name <input name="lastname" autocomplete="family-name" required></label>
+                <label>Email <input name="email" type="email" autocomplete="email" required></label>
+                <label>Password <input name="password" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required></label>
+                <button>Create account</button>
+              </form>
+            </details>
+          </div>
+        </section>
+
+        <section id="cart" class="panel" aria-labelledby="cart-heading">
+          <h2 id="cart-heading">Your cart</h2>
+          <p id="cart-message" class="muted">Sign in to add items to your cart.</p>
+          <ul id="cart-lines" class="cart-lines" hidden></ul>
+          <button type="button" id="checkout" hidden>Confirm purchase</button>
+          <p id="receipt" class="receipt" role="status" hidden></p>
+        </section>
+      </aside>
+    </div>
+
+    <details id="manage" class="panel management">
+      <summary>Manage catalog</summary>
+      <form id="item-form">
+        <h2 id="editor-heading">Add an item</h2>
+        <div class="item-fields">
+          <label>Name <input name="name" required></label>
+          <label>Price <input name="price" type="number" min="0" step="any" required></label>
+          <label>Currency <input name="currency" value="EUR" pattern="[A-Z]{3}" maxlength="3" required></label>
+          <label>Stock <input name="stock" type="number" value="0" min="0" max="2147483647" step="1" required></label>
+          <label class="wide">Photo URL <input name="photo" type="url" required></label>
+          <label class="wide">Description <textarea name="description" rows="3" required></textarea></label>
+        </div>
+        <div class="actions">
+          <button>Save item</button>
+          <button type="button" class="secondary" id="cancel-edit" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <ul class="management-list" id="manage-items"></ul>
+    </details>
+    <p id="notification" class="notification" role="status" hidden></p>
+  </main>
+
+  <template id="product-template">
+    <article class="product">
+      <div class="product-media"><span>No photo available</span><img loading="lazy" alt="" hidden></div>
+      <div class="product-body">
+        <h2></h2>
+        <p class="price"></p>
+        <p class="description"></p>
+        <p class="stock"></p>
+        <form class="purchase">
+          <label class="quantity">Quantity <input name="quantity" type="number" min="1" step="1" value="1" required></label>
+          <button>Add to cart</button>
+        </form>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

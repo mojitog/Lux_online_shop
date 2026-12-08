@@ -9,7 +9,12 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]",
+    "psycopg[binary]>=3",
     "pydantic[email]>=2",
+    "pyjwt>=2.10",
+    "pwdlib[argon2]",
+    "python-dotenv",
+    "sqlalchemy>=2",
     "uvicorn",
 ]
 
