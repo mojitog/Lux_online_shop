@@ -186,3 +186,9 @@ uv run pytest
 ```
 
 The tests use FastAPI's test client and a fresh in-memory SQLite database for each test. They cover catalog changes, photo uploads, authentication, stock reservations, and checkout.
+
+## Continuous integration (CI)
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It runs `uv run --locked pytest` and starts the shop with Docker Compose to check the storefront, JavaScript bundle, and catalog API.
+
+On pushes to `main`, once both checks pass, the workflow publishes the Docker image to GitHub Container Registry (GHCR) with the commit SHA as its tag.
