@@ -193,12 +193,20 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests ta
 
 On pushes to `main`, once both checks pass, the workflow publishes the Docker image to GitHub Container Registry (GHCR) with the commit SHA as its tag.
 
+![ci_screenshot](imgs/ci.png)
+
 ## Examples
 
 Here are some examples of the application UI:
 
 ### Login User
 
+![login user](imgs/login.png)
+
 ### Adding an Item
 
+![adding an item](imgs/item%20registration.png)
+
 ### Adding an Item to Cart
+
+![adding an item to cart](imgs/adding%20item%20to%20cart.png)
